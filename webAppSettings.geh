@@ -1,5 +1,5 @@
 ﻿<appSettings>
-	<add key="contabM_address" value="http://contabmprc.meteorapp.com/" />
+	<add key="contabM_address" value="http://contabmgeh.us.galaxycloud.app" />
 	<add key="contab_blazor" value="http://scrwebmarsaprc-001-site5.ctempurl.com/" />
 	<add key="contabm_mongodb_connectionString" value="mongodb+srv://scrwebm_admin:isabel@cluster0-lwzxe.mongodb.net/contabm?retryWrites=true&amp;w=majority" />
 	<add key="contabM_mongodb_name" value="contabm" />

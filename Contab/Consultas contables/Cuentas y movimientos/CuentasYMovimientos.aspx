@@ -21,6 +21,23 @@
         }
     </script>
 
+    <%--<script runat="server">
+        protected String GetApplicationName()
+        {
+            return HttpContext.Current.Request.ApplicationPath.ToString();
+        }
+
+        protected String GetExportarExcel_UriAddress()
+        {
+            // este es la dirección que espera mvc; notamos que debemos agregar el nombre de la aplicación (ej: ContabSysNet46) cuando no estamos en 
+            // ambiente de desarrollo; es decir, cuando ejecutamos desde iis ... 
+            string pagePath = GetApplicationName() + "/Generales/ConsultasExportarExcel/Index";
+            pagePath = pagePath.Replace("//", "/");
+
+            return pagePath;
+        }
+    </script>--%>
+
     <%-- function y div para mostrar el progress bar --%>
     <script type="text/javascript">
         function showprogress() {
@@ -123,6 +140,13 @@
 
         <hr />
 
+        <a href="javascript:void(0);" onclick="PopupWin('<%= GetExportarExcel_UriAddress %>', 1000, 600); return false;">
+            Exportar a<br />Excel
+        </a><br />
+        <i class="far fa-file-excel fa-2x" style="margin-top: 5px; "></i>
+
+        <hr />
+
         <a href="javascript:PopupWin('../../UltimoMesCerradoContable.aspx', 1000, 680)">Fechas de último<br /> cierre contable</a><br />
         <i class="fas fa-desktop fa-2x" style="margin-top: 5px;"></i>
 
@@ -208,7 +232,7 @@
                                         <tr id="Tr1" runat="server">
                                             <td id="Td1" runat="server">
                                                 <table id="itemPlaceholderContainer" runat="server" border="0" class="ListView smallfont"
-                                                    style="background-color: #FFFFFF; padding: 10 5 10 5; border-collapse: collapse; border-color: #999999; border-style: none; border-width: 1px;">
+                                                    style="background-color: #FFFFFF; padding: 10px 5px 10px 5px; border-collapse: collapse; border-color: #999999; border-style: none; border-width: 1px;">
                                                     <tr id="Tr2" runat="server" style="" class="ListViewHeader smallfont">
                                                         <th id="Th1" runat="server" class="padded" style="text-align: left; margin-bottom: 10px;"></th>
                                                         <th id="Th11" runat="server" class="padded" style="text-align: left; margin-bottom: 10px;">Cuenta<br />

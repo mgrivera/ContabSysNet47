@@ -5,9 +5,6 @@
 	  También agregamos las tablas (Tmp_...) y views necesarias 
 	  para producir el reporte de Egresos desde Movimientos bancarios. 
 
-	  =======================================================
-	  NOTA: If no compila en bases de datos viejas !!!! 
-	  =======================================================
 */
 
 
@@ -102,6 +99,7 @@ From Tmp_MovBancos_EgreIngReport tmp
 		Left Outer Join Asientos asnt On asnt.ProvieneDe_ID = mb.ClaveUnica and asnt.Moneda = cb.Moneda 
 
 Where asnt.ProvieneDe = 'Bancos'
+GO
 
 
 

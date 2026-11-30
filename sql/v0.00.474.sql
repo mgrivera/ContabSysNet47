@@ -72,5 +72,17 @@ ALTER TABLE [dbo].[Contab_BalanceComprobacion] CHECK CONSTRAINT [FK_Contab_Balan
 GO
 
 
-Delete From tVersionWeb
-Insert Into tVersionWeb(VersionActual, Fecha) Values('v0.00.474', GetDate()) 
+BEGIN TRANSACTION;
+    DELETE FROM tVersionWeb;
+    INSERT INTO tVersionWeb (VersionActual, Fecha) 
+    VALUES ('v0.00.474', GETDATE());
+
+	PRINT ''
+	PRINT '------------------------------'
+    	PRINT 'Update to v0.00.474 successful'
+	PRINT '------------------------------'
+	PRINT ''
+
+COMMIT;
+GO -- Always end with a GO to ensure the batch is sent and finished.
+

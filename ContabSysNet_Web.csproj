@@ -15,7 +15,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>ContabSysNet_Web</RootNamespace>
     <AssemblyName>ContabSysNet_Web</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
     <SilverlightApplicationList>
     </SilverlightApplicationList>
     <UseIISExpress>false</UseIISExpress>
@@ -154,6 +154,11 @@
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
+    <Reference Include="System.Linq.Expressions, Version=4.1.0.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Linq.Expressions.4.1.1\lib\net463\System.Linq.Expressions.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
     </Reference>
@@ -266,8 +271,8 @@
     <Reference Include="System.Web.ApplicationServices" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="WindowsBase" />
-    <Reference Include="X.PagedList, Version=7.6.0.0, Culture=neutral, PublicKeyToken=00b6c4f97602e5e8, processorArchitecture=MSIL">
-      <HintPath>packages\X.PagedList.7.6.0\lib\net45\X.PagedList.dll</HintPath>
+    <Reference Include="X.PagedList, Version=7.9.0.0, Culture=neutral, PublicKeyToken=00b6c4f97602e5e8, processorArchitecture=MSIL">
+      <HintPath>packages\X.PagedList.7.9.0\lib\net461\X.PagedList.dll</HintPath>
     </Reference>
     <Reference Include="X.PagedList.Mvc, Version=7.6.0.0, Culture=neutral, PublicKeyToken=c6e0b5b21f916f4f, processorArchitecture=MSIL">
       <HintPath>packages\X.PagedList.Mvc.7.6.0\lib\net452\X.PagedList.Mvc.dll</HintPath>
@@ -2156,6 +2161,10 @@
     <Content Include="Areas\CajaChica\Views\_ViewStart.cshtml" />
     <Content Include="Areas\CajaChica\Views\Shared\_Layout.cshtml" />
     <Content Include="Areas\CajaChica\Views\ReposicionesCajaChica\Index_old.cshtml" />
+    <Content Include="Areas\Generales\Views\ConsultasExportarExcel\Index.cshtml" />
+    <Content Include="Areas\Generales\Views\web.config" />
+    <None Include="Properties\PublishProfiles\ArsaRe - Smarter.pubxml" />
+    <None Include="Properties\PublishProfiles\BrokerRe - Smarter.pubxml" />
     <None Include="Properties\PublishProfiles\Publish to folder.pubxml" />
     <None Include="Scripts\jquery-3.7.1.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.1.js" />
@@ -2306,7 +2315,6 @@
     <Content Include="Content\fontawesome-free-5.8.2-web\webfonts\fa-solid-900.ttf" />
     <Content Include="Content\fontawesome-free-5.8.2-web\webfonts\fa-solid-900.woff" />
     <Content Include="Content\fontawesome-free-5.8.2-web\webfonts\fa-solid-900.woff2" />
-    <None Include="Properties\PublishProfiles\Arsa publish settings.pubxml" />
     <None Include="Properties\PublishProfiles\Arys - Smarter.pubxml" />
     <None Include="Properties\PublishProfiles\Geh - Smarter.pubxml" />
     <None Include="Properties\PublishProfiles\Geh Int - 2.pubxml" />
@@ -2767,6 +2775,9 @@
     <Content Include="WebConnectionString.arys.cloud.config">
       <SubType>Designer</SubType>
     </Content>
+    <Content Include="WebConnectionString.BrokerRe.Smarter.config">
+      <SubType>Designer</SubType>
+    </Content>
     <None Include="WebConnectionString.arsa.cloud.config">
       <SubType>Designer</SubType>
     </None>
@@ -2779,6 +2790,9 @@
     <Content Include="WebConnectionString.Smr.Smarter.config">
       <SubType>Designer</SubType>
     </Content>
+    <None Include="WebConnectionString.config.Smr_smarterAspNet">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="WebConnectionString.Smr.local.config">
       <SubType>Designer</SubType>
     </None>
@@ -2919,6 +2933,9 @@
     <Compile Include="Areas\Contabilidad\Reports\ReportViewer.aspx.designer.cs">
       <DependentUpon>ReportViewer.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Areas\Generales\Controllers\ConsultasExportarExcelController.cs" />
+    <Compile Include="Areas\Generales\GeneralesAreaRegistration.cs" />
+    <Compile Include="Areas\Generales\Models\ExportarExcelViewModel.cs" />
     <Compile Include="Areas\Main\Controllers\HomeController.cs" />
     <Compile Include="Areas\Main\MainAreaRegistration.cs" />
     <Compile Include="Areas\Presupuesto\Controllers\CodigosPresupuestoController.cs" />
@@ -3977,6 +3994,7 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Areas\Contabilidad\Controllers\" />
+    <Folder Include="Areas\Generales\Views\Shared\" />
     <Folder Include="Areas\Main\Models\" />
     <Folder Include="DynamicData\PageTemplates\" />
     <Folder Include="keepstatefiles\" />

@@ -1,39 +1,36 @@
-﻿using System;
-
-using System.Linq;
-using System.Web.UI;
-using System.Web.UI.WebControls;
-
-using System.Web.Security;
-using System.Web.UI.HtmlControls;
-
+﻿using ContabSysNet_Web.Areas.Contabilidad.Models.mongodb;
+using ContabSysNet_Web.Clases;
 using ContabSysNet_Web.ModelosDatos;
-using System.Threading;
-using System.Data.SqlClient;
-using System.Data;
-using System.Configuration;
+using ContabSysNet_Web.ModelosDatos_EF.code_first.contab;
 //using ContabSysNet_Web.ModelosDatos_EF.Contab;
 
 using MongoDB.Driver;
-
-using ContabSysNet_Web.Areas.Contabilidad.Models.mongodb;
-using ContabSysNet_Web.ModelosDatos_EF.code_first.contab;
-using System.Reflection;
-using ContabSysNet_Web.Clases;
+using System;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.ServiceModel.DomainServices.Server.ApplicationServices;
+using System.Threading;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
 
 namespace ContabSysNetWeb.Contab.Consultas_contables.Cuentas_y_movimientos
 {
     public class MyCuentaContable_object
     {
-        public int CuentaContableID { get; set; }  
+        public int CuentaContableID { get; set; }
         public string CuentaContable { get; set; }
         public string NombreCuentaContable { get; set; }
-        public string CuentaContableEditada { get; set; }  
+        public string CuentaContableEditada { get; set; }
         public int Moneda { get; set; }
         public string NombreMoneda { get; set; }
-        public string SimboloMoneda { get; set; }  
+        public string SimboloMoneda { get; set; }
         public int NumeroCiaContab { get; set; }
-        public string NombreCiaContab { get; set; }  
+        public string NombreCiaContab { get; set; }
     }
 
     public class MyCuentaContable_Movimientos_object
@@ -41,9 +38,9 @@ namespace ContabSysNetWeb.Contab.Consultas_contables.Cuentas_y_movimientos
         public int NumeroAutomatico { get; set; }
         public int CuentaContableID { get; set; }
         public Int16 Partida { get; set; }
-        public DateTime Fecha { get; set;  }
+        public DateTime Fecha { get; set; }
         public string Descripcion { get; set; }
-        public string Referencia { get; set; } 
+        public string Referencia { get; set; }
         public decimal Debe { get; set; }
         public decimal Haber { get; set; }
         public string CentroCostoAbreviatura { get; set; }
@@ -51,6 +48,32 @@ namespace ContabSysNetWeb.Contab.Consultas_contables.Cuentas_y_movimientos
 
     public partial class CuentasYMovimientos : System.Web.UI.Page
     {
+        // -----------------------------------------------------------------------------------------
+        // para tener la dirección (folder path) de la aplicación en cualquier parte del código  
+        protected string ApplicationFolderPath => HttpContext.Current.Request.ApplicationPath.ToString();
+
+        // -----------------------------------------------------------------------------------------
+        // para tener el user name en cualquier parte del código  
+        protected string AppUserName => Membership.GetUser()?.UserName ?? string.Empty;
+
+        // -----------------------------------------------------------------------------------------
+        // para construir el uri para abrir la página, mvc, que permite construir el Excel 
+        protected string GetExportarExcel_UriAddress
+        {
+            get
+            {
+                // este es la dirección que espera mvc; notamos que debemos agregar el nombre de la aplicación (ej: ContabSysNet46) cuando no estamos en 
+                // ambiente de desarrollo; es decir, cuando ejecutamos desde iis ... 
+                string pagePath = ApplicationFolderPath + "/Generales/ConsultasExportarExcel/Index";
+                string subTitle = "ConntabSysNet - Consultas - Cuentas y sus movimientos";
+
+                pagePath += $"?userName={Uri.EscapeDataString(AppUserName)}&subTitle={Uri.EscapeDataString(subTitle)}"; 
+                pagePath = pagePath.Replace("//", "/");
+
+                return System.Web.HttpUtility.JavaScriptStringEncode(GetExportarExcel_UriAddress); 
+            }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!User.Identity.IsAuthenticated)

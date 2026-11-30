@@ -196,16 +196,33 @@
                                 <ul class="dropdown-menu">
                                     <li><a href='~/Generales/SeleccionarCiaContab/SeleccionarCiaContab.aspx'>Seleccionar una compañía</a></li>
                                     <li role="separator" class="divider"></li>
-                                    <li>
-                                        <a href=@System.Web.Configuration.WebConfigurationManager.AppSettings["contabM_address"] target="_blank">
-                                            <span style="font-style: italic; ">Contab2</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href=@System.Web.Configuration.WebConfigurationManager.AppSettings["contab_blazor"] target="_blank">
-                                            <span style="font-style: italic; ">Contab3</span>
-                                        </a>
-                                    </li>
+
+                                    @if (@System.Web.Configuration.WebConfigurationManager.AppSettings["contabM_address"] != null)
+                                    {
+                                        <li>
+                                            <a href=@System.Web.Configuration.WebConfigurationManager.AppSettings["contabM_address"] target="_blank">
+                                                <span style="font-style: italic; ">Contab2</span>
+                                            </a>
+                                        </li>
+                                    }
+
+                                    @if (@System.Web.Configuration.WebConfigurationManager.AppSettings["contab_blazor"] != null)
+                                    {
+                                        <li>
+                                            <a href=@System.Web.Configuration.WebConfigurationManager.AppSettings["contab_blazor"] target="_blank">
+                                                <span style="font-style: italic; ">Contab3</span>
+                                            </a>
+                                        </li>
+                                    }
+
+                                    @if (@System.Web.Configuration.WebConfigurationManager.AppSettings["facturacion"] != null)
+                                    {
+                                        <li>
+                                            <a href=@System.Web.Configuration.WebConfigurationManager.AppSettings["facturacion"] target="_blank">
+                                                <span style="font-style: italic; ">Facturación</span>
+                                            </a>
+                                        </li>
+                                    }
                                 </ul>
                             </li>
                         }
