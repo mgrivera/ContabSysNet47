@@ -1,113 +1,111 @@
 ﻿@model ContabSysNet_Web.Areas.Generales.Models.ExportarExcelViewModel
 
 @{
+    Layout = "~/Areas/Generales/Views/Shared/_Layout2_Bootstrap4.cshtml";
     ViewBag.Title = "Index";
+
+    var msg = ViewBag.MessageInfo as ContabSysNet_Web.Areas.Generales.Controllers.ConsultasExportarExcelController.MessageInfo;
+    var showSpinner = ViewBag.ShowSpinner;
 }
 
-<div class="container">
+<div class="container text-center">
 
-    <div class="row">
-        <div class="col-sm-12" style="text-align: center; vertical-align: middle; ">
-            <i style="color: #428BCA" class="fa fa-circle-o-notch fa-spin fa-2x"></i>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-sm-6 col-sm-offset-3">
-            <h4>ContabSysNet - Consultas - Exportar a Excel</h4>
-        </div>
-    </div>
-
-    @if (!string.IsNullOrWhiteSpace(Model.SubTitle))
+    @if (msg.Show)
     {
-        <h4>@Model.SubTitle</h4>
+        <div class="row" style="text-align: left; ">
+            <div class="col">
+                <div class="alert @msg.Type alert-dismissible fade show" role="alert">
+                    <h4 class="alert-heading">ContabSysNet - Consultas - Exportar a Excel</h4>
+                    <p>@Html.Raw(msg.Text)</p>
+                </div>
+            </div>
+        </div>
     }
 
-    <p>Requested by: <strong>@Model.UserName</strong></p>
-
-    @*<div class="row">
-            <div class="col-sm-8 col-sm-offset-2">
-                <alert ng-repeat="alert in alerts" type="{{alert.type}}" close="closeAlert($index)">
-                    <span ng-bind-html="alert.msg | unsafe"></span>
-                </alert>
-            </div>
-        </div>*@
-
-    @*<div class="row">
-            <div class="col-sm-8 col-sm-offset-2">
-                <div class="form-group">
-                    <label for="seleccionarOpcionSelect" class="col-sm-4 col-sm-offset-0 control-label myinput-sm">Seleccione una opción: </label>
-                    <div class="col-sm-8">
-                        <select id="seleccionarOpcionSelect"
-                                class="form-control input-sm myinput-sm"
-                                ng-model="opcionSeleccionadaPorUsuario"
-                                ng-change="opcionSeleccionada()"
-                                ng-options="item as item.descripcion for item in opcionesPrograma"></select>
-                    </div>
-                </div>
-            </div>
-        </div>*@
-
-    <br /><br />
-
-    @*<div class="row">
-            <div class="col-sm-8 col-sm-offset-2">
-                <div class="form-group">
-                    <label for="seleccionarPlantillaSelect" class="col-sm-4 col-sm-offset-0 control-label myinput-sm">Seleccione una plantilla: </label>
-                    <div class="col-sm-8">
-                        <select id="seleccionarPlantillaSelect"
-                                class="form-control input-sm myinput-sm"
-                                ng-model="plantillaSeleccionadaPorUsuario"
-                                ng-options="item as item for item in plantillasListaUsuario"
-                                ng-model-options="{ updateOn: 'blur' }"
-                                multiple
-                                size="8"></select>
-                    </div>
-                </div>
-            </div>
-        </div>*@
-
-    <br /><br />
-
     <div class="row">
-        <div class="col-sm-2 col-sm-offset-3">
-            <button type="button" class="btn btn-primary">Exportar a Excel</button>
-        </div>
-
-        <div class="col-sm-3 col-sm-offset-1">
-            <a>Descargar (download)</a>
+        <div class="col">
+            @if (showSpinner)
+            {
+                <i style="color: #428BCA" class="fa fa-circle-o-notch fa-spin"></i>
+            }
         </div>
     </div>
 
-    <!-- --------------------------------------------------------------------------- -->
-    <!-- modal para mostrar algún mensaje al usuario y esperar una confirmación ... -->
-    @*<script type="text/ng-template" id="dialogModalContent.html">
+    <div class="row">
+        <div class="col">
+            <h2>ContabSysNet - Consultas - Exportar a Excel</h2>
+        </div>
+    </div>
 
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="cancel()">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-                <h5 class="modal-title">
-                    <span ng-bind-html="dialogData.titulo | unsafe" />
-                </h5>
-            </div>
+    <div class="row">
+        <div class="col">
+            <h4>@Model.SubTitle</h4>
+        </div>
+    </div>
 
-            <div class="modal-body">
-                <div class="container-fluid">
-                    <div class="row">
-                        <div class="col-sm-10 col-sm-offset-1" style="font-size: small; ">
-                            <span ng-bind-html="dialogData.mensaje | unsafe"></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    @* just to make some space in the page *@
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
 
-            <div class="modal-footer">
-                <button class="btn btn-primary" ng-click="ok()">Ok</button>
-                <button class="btn btn-warning" ng-click="cancel()" ng-show="mostrarCancelButton">Cancelar</button>
-            </div>
-        </script>*@
+    <div class="row">
+        <div class="col"></div>
+        <div class="col">
+            <p>Por favor seleccione una plantilla y haga un <em>click</em> en <em>Construír datos</em>: </p>
+        </div>
+        <div class="col"></div>
+    </div>
 
+    <div class="row">
+        <div class="col"></div>
+        <div class="col-6">
+            @using (Html.BeginForm("ConstruirDatos", "ConsultasExportarExcel", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="nombre" value="@Model.Nombre" />
+                <input type="hidden" name="userName" value="@Model.UserName" />
+                <input type="hidden" name="subTitle" value="@Model.SubTitle" />
+
+                <ul class="list-group mb-3">
+                    @foreach (var fileName in Model.FileNameList)
+                    {
+                        var isFirst = fileName == Model.FileNameList.FirstOrDefault();
+
+                        <li class="list-group-item" style="width: 100%; text-align: left; ">
+                            <input class="form-check-input me-1"
+                                   type="radio"
+                                   name="selectedFileName"
+                                   value="@fileName.FileName"
+                                   id="@fileName.FileName"
+                                   @(isFirst ? "checked" : null) />
+                            <label class="form-check-label" for="@fileName.FileName">@fileName.FileName</label>
+                        </li>
+                    }
+                </ul>
+
+                <br /> 
+
+                <button type="submit" class="btn btn-primary" style="min-width: 250px; ">Construir datos</button>
+            }
+        </div>
+        <div class="col"></div>
+    </div>
+
+    @* just to make some space in the page *@
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    @* just to make some space in the page *@
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+
+    <div class="row">
+        <div class="col">
+            <button type="button" class="btn btn-primary" style="min-width: 250px; ">Exportar a Excel</button>
+        </div>
+        <div class="col">
+            <button type="button" class="btn btn-link" style="min-width: 250px; ">Download</button>
+        </div>
+        <div class="col">
+            <button type="button" class="btn btn-light" style="min-width: 250px; ">Cerrar</button>
+        </div>
+    </div>
 </div>
-
-@*<script src="~/Scripts/code/bancos/facturas/facturasConsultasExportarExcel.js"></script>*@

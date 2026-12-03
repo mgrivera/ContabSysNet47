@@ -59,6 +59,14 @@
         {
             position: absolute;
         }
+
+        /* para usar este color en el icono (font awesome) que usamos para hacer la conversión a Excel en las consultas */ 
+        i.excel-color {
+          color: #107C41;
+        }
+        i.excel-color:hover {
+          color: #217346;
+        }
     </style>
 
     <title id="Title1" runat="server">Untitled Page</title>

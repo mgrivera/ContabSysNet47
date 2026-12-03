@@ -11,7 +11,7 @@
             ///Parameters url=page to open, w=width, h=height
             var left = parseInt((screen.availWidth / 2) - (w / 2));
             var top = parseInt((screen.availHeight / 2) - (h / 2));
-            window.open(url, "external", "width=" + w + ",height=" + h + ",resizable=yes,scrollbars=yes,status=no,location=no,toolbar=no,menubar=no,left=" + left + ",top=" + top + "screenX=" + left + ",screenY=" + top);
+            window.open(url, "external", "width=" + w + ",height=" + h + ",resizable=yes,scrollbars=yes,status=no,location=no,toolbar=no,menubar=no,left=" + left + ",top=" + top + ",screenX=" + left + ",screenY=" + top);
         }
 
         function RefreshPage() {
@@ -143,7 +143,7 @@
         <a href="javascript:void(0);" onclick="PopupWin('<%= GetExportarExcel_UriAddress %>', 1000, 600); return false;">
             Exportar a<br />Excel
         </a><br />
-        <i class="far fa-file-excel fa-2x" style="margin-top: 5px; "></i>
+        <i class="far fa-file-excel fa-2x excel-color" style="margin-top: 5px; "></i>
 
         <hr />
 

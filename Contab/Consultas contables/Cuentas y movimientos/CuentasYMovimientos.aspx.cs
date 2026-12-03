@@ -54,7 +54,11 @@ namespace ContabSysNetWeb.Contab.Consultas_contables.Cuentas_y_movimientos
 
         // -----------------------------------------------------------------------------------------
         // para tener el user name en cualquier parte del código  
-        protected string AppUserName => Membership.GetUser()?.UserName ?? string.Empty;
+        protected string AppUserName => Page?.User?.Identity?.IsAuthenticated == true 
+                                        ? Page.User.Identity.Name ?? string.Empty
+                                        : HttpContext.Current?.User?.Identity?.IsAuthenticated == true
+                                        ? HttpContext.Current.User.Identity.Name ?? string.Empty
+                                        : string.Empty;
 
         // -----------------------------------------------------------------------------------------
         // para construir el uri para abrir la página, mvc, que permite construir el Excel 
@@ -64,13 +68,15 @@ namespace ContabSysNetWeb.Contab.Consultas_contables.Cuentas_y_movimientos
             {
                 // este es la dirección que espera mvc; notamos que debemos agregar el nombre de la aplicación (ej: ContabSysNet46) cuando no estamos en 
                 // ambiente de desarrollo; es decir, cuando ejecutamos desde iis ... 
+                string nombre = "CuentasYSusMovimientos"; 
                 string pagePath = ApplicationFolderPath + "/Generales/ConsultasExportarExcel/Index";
-                string subTitle = "ConntabSysNet - Consultas - Cuentas y sus movimientos";
+                string subTitle = "contab - Cuentas y sus movimientos";
 
-                pagePath += $"?userName={Uri.EscapeDataString(AppUserName)}&subTitle={Uri.EscapeDataString(subTitle)}"; 
+                pagePath = pagePath + 
+                           $"?nombre={nombre}&userName={Uri.EscapeDataString(AppUserName)}&subTitle={Uri.EscapeDataString(subTitle)}"; 
                 pagePath = pagePath.Replace("//", "/");
 
-                return System.Web.HttpUtility.JavaScriptStringEncode(GetExportarExcel_UriAddress); 
+                return System.Web.HttpUtility.JavaScriptStringEncode(pagePath); 
             }
         }
 
