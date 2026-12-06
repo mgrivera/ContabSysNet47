@@ -68,12 +68,10 @@ namespace ContabSysNetWeb.Contab.Consultas_contables.Cuentas_y_movimientos
             {
                 // este es la dirección que espera mvc; notamos que debemos agregar el nombre de la aplicación (ej: ContabSysNet46) cuando no estamos en 
                 // ambiente de desarrollo; es decir, cuando ejecutamos desde iis ... 
-                string nombre = "CuentasYSusMovimientos"; 
+                string callingProcessName = "CuentasYSusMovimientos"; 
                 string pagePath = ApplicationFolderPath + "/Generales/ConsultasExportarExcel/Index";
-                string subTitle = "contab - Cuentas y sus movimientos";
 
-                pagePath = pagePath + 
-                           $"?nombre={nombre}&userName={Uri.EscapeDataString(AppUserName)}&subTitle={Uri.EscapeDataString(subTitle)}"; 
+                pagePath = pagePath + $"?callingProcessName={callingProcessName}&userName={Uri.EscapeDataString(AppUserName)}"; 
                 pagePath = pagePath.Replace("//", "/");
 
                 return System.Web.HttpUtility.JavaScriptStringEncode(pagePath); 

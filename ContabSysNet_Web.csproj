@@ -2181,6 +2181,7 @@
     <Content Include="Areas\Generales\Views\web.config" />
     <Content Include="Areas\Generales\Views\Shared\_Layout2_Bootstrap4.cshtml" />
     <Content Include="Excel\Plantillas\ConsultasContab\CuentasYMovimientos\CuentasYMovimientos.xlsx" />
+    <Content Include="Areas\Generales\Views\ConsultasExportarExcel\Results.cshtml" />
     <None Include="Properties\PublishProfiles\ArsaRe - Smarter.pubxml" />
     <None Include="Properties\PublishProfiles\BrokerRe - Smarter.pubxml" />
     <None Include="Properties\PublishProfiles\Publish to folder.pubxml" />
@@ -2953,7 +2954,10 @@
     </Compile>
     <Compile Include="Areas\Generales\Controllers\ConsultasExportarExcelController.cs" />
     <Compile Include="Areas\Generales\GeneralesAreaRegistration.cs" />
+    <Compile Include="Areas\Generales\Models\MessageInfoModel.cs" />
+    <Compile Include="Areas\Generales\Models\ResultsViewModel.cs" />
     <Compile Include="Areas\Generales\Models\ExportarExcelViewModel.cs" />
+    <Compile Include="Areas\Generales\Services\ConsultasContab\CuentasYSusMovimientos\CuentasYSusMovimientos_ExportToExcel.cs" />
     <Compile Include="Areas\Main\Controllers\HomeController.cs" />
     <Compile Include="Areas\Main\MainAreaRegistration.cs" />
     <Compile Include="Areas\Presupuesto\Controllers\CodigosPresupuestoController.cs" />

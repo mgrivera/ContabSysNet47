@@ -1,0 +1,72 @@
+﻿@model ContabSysNet_Web.Areas.Generales.Models.ResultsViewModel
+
+@{
+    Layout = "~/Areas/Generales/Views/Shared/_Layout2_Bootstrap4.cshtml";
+    ViewBag.Title = "Results view";
+}
+
+<div class="container text-center">
+
+    @if (Model.MessageInfo.Show)
+    {
+        <div class="row" style="text-align: left; ">
+            <div class="col">
+                <div class="alert @Model.MessageInfo.Type alert-dismissible fade show" role="alert">
+                    <h5 class="alert-heading">ContabSysNet - Consultas - Exportar a Excel</h5>
+                    <p>@Html.Raw(Model.MessageInfo.Text)</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2>ContabSysNet - Consultas - Exportar a Excel</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h4>@Model.PageSubTitle</h4>
+        </div>
+    </div>
+
+    @* just to make some space in the page *@
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    @* just to make some space in the page *@
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+
+    <div class="row">
+        <div class="col">
+            @if (Model.SuccessResult)
+            {
+                <button type="button" class="btn btn-primary" style="min-width: 250px; ">Volver a ejecutar</button>
+            }
+        </div>
+        <div class="col">
+            @if (Model.SuccessResult)
+            {
+                <button type="button" class="btn btn-link" style="min-width: 250px; ">Download</button>
+            }
+        </div>
+        <div class="col">
+            a
+        </div>
+    </div>
+</div>
+
+@* =====================================================================================================
+    para cerrar este popup 
+*@
+<script type="text/javascript">
+    function closePopupWindow() {
+        window.close();
+    }
+</script>

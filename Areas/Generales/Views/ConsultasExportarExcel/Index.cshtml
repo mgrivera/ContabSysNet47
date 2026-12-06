@@ -3,20 +3,17 @@
 @{
     Layout = "~/Areas/Generales/Views/Shared/_Layout2_Bootstrap4.cshtml";
     ViewBag.Title = "Index";
-
-    var msg = ViewBag.MessageInfo as ContabSysNet_Web.Areas.Generales.Controllers.ConsultasExportarExcelController.MessageInfo;
-    var showSpinner = ViewBag.ShowSpinner;
 }
 
 <div class="container text-center">
 
-    @if (msg.Show)
+    @if (Model.MessageInfo.Show)
     {
         <div class="row" style="text-align: left; ">
             <div class="col">
-                <div class="alert @msg.Type alert-dismissible fade show" role="alert">
-                    <h4 class="alert-heading">ContabSysNet - Consultas - Exportar a Excel</h4>
-                    <p>@Html.Raw(msg.Text)</p>
+                <div class="alert @Model.MessageInfo.Type alert-dismissible fade show" role="alert">
+                    <h5 class="alert-heading">ContabSysNet - Consultas - Exportar a Excel</h5>
+                    <p>@Html.Raw(Model.MessageInfo.Text)</p>
                 </div>
             </div>
         </div>
@@ -24,10 +21,10 @@
 
     <div class="row">
         <div class="col">
-            @if (showSpinner)
-            {
-                <i style="color: #428BCA" class="fa fa-circle-o-notch fa-spin"></i>
-            }
+            <span id="buildSpinner" style="display: none; margin-left: 10px;">
+                <i class="fa fa-circle-o-notch fa-spin" style="color: #428BCA;"></i>
+                <span>Building Excel document...</span>
+            </span>
         </div>
     </div>
 
@@ -39,7 +36,7 @@
 
     <div class="row">
         <div class="col">
-            <h4>@Model.SubTitle</h4>
+            <h4>@Model.PageSubTitle</h4>
         </div>
     </div>
 
@@ -48,7 +45,7 @@
 
     <div class="row">
         <div class="col"></div>
-        <div class="col">
+        <div class="col-6">
             <p>Por favor seleccione una plantilla y haga un <em>click</em> en <em>Construír datos</em>: </p>
         </div>
         <div class="col"></div>
@@ -61,9 +58,8 @@
             {
                 @Html.AntiForgeryToken()
 
-                <input type="hidden" name="nombre" value="@Model.Nombre" />
                 <input type="hidden" name="userName" value="@Model.UserName" />
-                <input type="hidden" name="subTitle" value="@Model.SubTitle" />
+                <input type="hidden" name="subTitle" value="@Model.PageSubTitle" />
 
                 <ul class="list-group mb-3">
                     @foreach (var fileName in Model.FileNameList)
@@ -82,9 +78,9 @@
                     }
                 </ul>
 
-                <br /> 
+                <br />
 
-                <button type="submit" class="btn btn-primary" style="min-width: 250px; ">Construir datos</button>
+                <button type="submit" class="btn btn-primary" style="min-width: 250px; " id="btnBuildExcel">Construir datos y exportar a Excel</button>
             }
         </div>
         <div class="col"></div>
@@ -102,10 +98,37 @@
             <button type="button" class="btn btn-primary" style="min-width: 250px; ">Exportar a Excel</button>
         </div>
         <div class="col">
-            <button type="button" class="btn btn-link" style="min-width: 250px; ">Download</button>
         </div>
         <div class="col">
-            <button type="button" class="btn btn-light" style="min-width: 250px; ">Cerrar</button>
+            <button type="button" class="btn btn-light" style="min-width: 250px; " onclick="closePopupWindow()">Cerrar</button>
         </div>
     </div>
 </div>
+
+@* =====================================================================================================
+    Nota: esta función se ejecuta cuando el usuario hace un click en el botón en la forma (arriba)
+    La idea es: 1) desactivar el botón (submit); mostrar el spinner
+*@
+<script type="text/javascript">
+    document.getElementById("buildExcelForm").addEventListener("submit",
+        function () {
+            var btn = document.getElementById("btnBuildExcel");
+            var spinner = document.getElementById("buildSpinner");
+
+            if (btn) {
+                btn.disabled = true;
+            }
+            if (spinner) {
+                spinner.style.display = "inline-block";
+            }
+        });
+</script>
+
+@* =====================================================================================================
+    para cerrar este popup
+*@
+<script type="text/javascript">
+    function closePopupWindow() {
+        window.close();
+    }
+</script>
