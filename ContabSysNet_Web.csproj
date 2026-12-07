@@ -2956,7 +2956,7 @@
     <Compile Include="Areas\Generales\GeneralesAreaRegistration.cs" />
     <Compile Include="Areas\Generales\Models\MessageInfoModel.cs" />
     <Compile Include="Areas\Generales\Models\ResultsViewModel.cs" />
-    <Compile Include="Areas\Generales\Models\ExportarExcelViewModel.cs" />
+    <Compile Include="Areas\Generales\Models\IndexViewModel.cs" />
     <Compile Include="Areas\Generales\Services\ConsultasContab\CuentasYSusMovimientos\CuentasYSusMovimientos_ExportToExcel.cs" />
     <Compile Include="Areas\Main\Controllers\HomeController.cs" />
     <Compile Include="Areas\Main\MainAreaRegistration.cs" />

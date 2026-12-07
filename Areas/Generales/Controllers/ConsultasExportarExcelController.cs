@@ -21,7 +21,7 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
             {
                 // ocurrió algún error, de algún tipo, cuando se intentó construir el model para el view Index 
                 // return new { error = true, viewName = "Results", message };
-                if (result.viewModel == "Results")
+                if (result.viewName == "Results")
                 {
                     var model = new ResultsViewModel { PageSubTitle = result.pageSubTitle, SuccessResult = false };
 
@@ -41,29 +41,65 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
                     return View("Index", result.model);
                 }
             }
+
+            return View("Index", result.model);
         }
 
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ConstruirDatos(string selectedFileName, string callingProcessName, string userName, string pageSubTitle)
+        public ActionResult Index(string selectedFileName, string callingProcessName, string userName, string pageSubTitle)
         {
             string message;
             dynamic result;
-            MessageInfoViewModel finalMessage;
 
             MessageInfoViewModel messageInfo;
+            ResultsViewModel model;
 
-            if (string.IsNullOrWhiteSpace(selectedFileName) || 1 == 1)
+            // el usuario ha debido seleccionar un file (template) en la lista 
+            if (string.IsNullOrWhiteSpace(selectedFileName))
             {
-                message = "Ud. debe seleccionar una plantilla en la lista antes de hacer un click en <b>Construir datos</b>.";
+                message = "Ud. debe seleccionar una plantilla en la lista antes de hacer un click en <em><b>Construir datos y exportar a Excel</b></em>.";
 
-                var model = new ExportarExcelViewModel
+                // con este método construímos el model para el view Index 
+                // la idea es construir la lista de files (templates) para el Index view 
+                result = BuildIndexViewModel(callingProcessName, userName, message);
+
+                if (result.error)
                 {
-                    CallingProcessName = callingProcessName,
-                    UserName = userName,
-                    PageSubTitle = pageSubTitle
-                };
+                    // ocurrió algún error, de algún tipo, cuando se intentó construir el model para el view Index 
+                    // return new { error = true, viewName = "Results", message };
+                    if (result.viewName == "Results")
+                    {
+                        model = new ResultsViewModel { PageSubTitle = pageSubTitle, SuccessResult = false };
+
+                        messageInfo = new MessageInfoViewModel
+                        {
+                            Show = true,
+                            Text = result.message,
+                            Type = "alert-danger"                   // alert-success, alert-danger, alert-warning, alert-info
+                        };
+
+                        model.MessageInfo = messageInfo;
+
+                        return View("Results", model);
+                    }
+                    else
+                    {
+                        return View("Index", result.model);
+                    }
+                }
+            }
+
+            // Start your processing using selectedFileName and userName
+            var service = new CuentasYSusMovimientos_ExportToExcel(); 
+            result = service.LeerItemsYExportarAExcel(userName, selectedFileName);
+
+            if (result.error)
+            {
+                message = $"Error: se ha producido un error al intentar ejecutar este proceso.<br />{result.message}<br />Por favor revise. ";
+
+                model = new ResultsViewModel { PageSubTitle = pageSubTitle, SuccessResult = false };
 
                 messageInfo = new MessageInfoViewModel
                 {
@@ -74,44 +110,25 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
 
                 model.MessageInfo = messageInfo;
 
-                // Handle missing selection (e.g., show an alert or return to view)
-                return RedirectToAction("Index", new { callingProcessName,  userName });
+                return View("Results", model);
             }
 
-            // Start your processing using selectedFileName and userName
-            var service = new CuentasYSusMovimientos_ExportToExcel(); 
-            result = service.LeerItemsYExportarAExcel(userName, selectedFileName); 
+            message = result.message; 
 
-            if (result.error)
-            {
-                message = $"Error: se ha producido un error al intentar ejecutar este proceso.<br />{result.message}";
+            // Nota: las propiedades: CallingProcessName & UserName *solo* son usadas cuando Results muestra un resultado positivo y permite 
+            // regresar al Index para ejecutar todo el proceso nuevamente 
+            model = new ResultsViewModel { PageSubTitle = pageSubTitle, SuccessResult = true, CallingProcessName = callingProcessName, UserName = userName };
 
-                finalMessage = new MessageInfoViewModel
-                {
-                    Show = true,
-                    Text = message,
-                    Type = "alert-danger"                   // alert-success, alert-danger, alert-warning, alert-info
-                };
-
-                ViewBag.MessageInfo = finalMessage;
-                ViewBag.ShowSpinner = false;
-
-                return RedirectToAction("Index", new { nombre, userName, subTitle });
-            }
-
-            message = result.message;
-
-            finalMessage = new MessageInfoViewModel
+            messageInfo = new MessageInfoViewModel
             {
                 Show = true,
                 Text = message,
                 Type = "alert-success"                   // alert-success, alert-danger, alert-warning, alert-info
             };
 
-            ViewBag.MessageInfo = finalMessage;
-            ViewBag.ShowSpinner = false;
+            model.MessageInfo = messageInfo;
 
-            return RedirectToAction("Index", new { nombre, userName, subTitle });
+            return View("Results", model);
         }
 
         // =======================================================================================
@@ -169,7 +186,7 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
             // ------------------------------------------------------------------------------------------------------
             // siempre seleccionamos el 1er file en la lista en forma automática 
             // normalmente, el usuario tendrá un solo template y esto hará innecesario que sea seleccionado 
-            if (fileNames_list is null && fileNames_list.Count == 0)
+            if (fileNames_list is null || fileNames_list.Count == 0)
             {
                 message = @"Error: no hemos encontrado plantillas para efectuar esta conversión a Microsoft Excel.<br />
                             Las plantillas deben existir en el directorio correspondiente.<br /> 
@@ -180,7 +197,7 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
             // ------------------------------------------------------------------------------------------------------
             // Ok, todo ha funcionado bien hasta aquí
             // construirmos el model para el view Index y regresamos 
-            var model = new ExportarExcelViewModel
+            var model = new IndexViewModel
             {
                 CallingProcessName = callingProcessName,
                 UserName = userName,
@@ -193,7 +210,7 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
             if (string.IsNullOrEmpty(previousMessage))
             {
                 message = $@"Ok, este proceso ha logrado leer <b>{fileNames_list.Count}</b> plantillas para efectuar la conversión a Excel .<br />
-                        Ahora Ud. debe seleccionar una plantilla en la lista y hacer un <em>click</em> en <em>Construir datos</em>.";
+                        Ahora Ud. debe seleccionar una plantilla en la lista y hacer un <em>click</em> en <em>Construir datos y exportar a Excel</em>.";
 
                 var messageInfo = new MessageInfoViewModel
                 {
@@ -205,7 +222,7 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
                 model.MessageInfo = messageInfo;
 
                 // finalmente, regresamos con el model del Index view 
-                return new { error = true, viewName = "Index", model };
+                return new { error = false, viewName = "Index", model };
             } 
             else
             {
@@ -221,7 +238,7 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
                 model.MessageInfo = messageInfo;
 
                 // finalmente, regresamos con el model del Index view 
-                return new { error = false, viewName = "Index", model };
+                return new { error = true, viewName = "Index", model };
             }
         }
     }

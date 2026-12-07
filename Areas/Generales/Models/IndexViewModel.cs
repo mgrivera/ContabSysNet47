@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ContabSysNet_Web.Areas.Generales.Models
 {
-    public class ExportarExcelViewModel
+    public class IndexViewModel
     {
         public string CallingProcessName { get; set; }
         public string UserName { get; set; }

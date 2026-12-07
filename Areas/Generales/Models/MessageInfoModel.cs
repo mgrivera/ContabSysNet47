@@ -1,6 +1,4 @@
-﻿using ContabSysNet_Web.Services.Generales;
-using System.Collections.Generic;
-
+﻿
 namespace ContabSysNet_Web.Areas.Generales.Models
 {
     public class MessageInfoViewModel

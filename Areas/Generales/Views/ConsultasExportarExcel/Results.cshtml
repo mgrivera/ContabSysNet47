@@ -42,12 +42,27 @@
     <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
     <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
     <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
 
     <div class="row">
         <div class="col">
             @if (Model.SuccessResult)
             {
-                <button type="button" class="btn btn-primary" style="min-width: 250px; ">Volver a ejecutar</button>
+                <button type="button"
+                        class="btn btn-primary"
+                        style="min-width: 250px; "
+                        onclick="window.location.href='@Url.Action("Index", "ConsultasExportarExcel", new { area = "Generales", callingProcessName = Model.CallingProcessName, userName = Model.UserName })'">
+                    Volver al inicio
+                </button>
             }
         </div>
         <div class="col">
@@ -57,7 +72,7 @@
             }
         </div>
         <div class="col">
-            a
+            <button type="button" class="btn btn-light" style="min-width: 250px; " onclick="closePopupWindow()">Cerrar</button>
         </div>
     </div>
 </div>

@@ -1,4 +1,4 @@
-﻿@model ContabSysNet_Web.Areas.Generales.Models.ExportarExcelViewModel
+﻿@model ContabSysNet_Web.Areas.Generales.Models.IndexViewModel
 
 @{
     Layout = "~/Areas/Generales/Views/Shared/_Layout2_Bootstrap4.cshtml";
@@ -54,12 +54,13 @@
     <div class="row">
         <div class="col"></div>
         <div class="col-6">
-            @using (Html.BeginForm("ConstruirDatos", "ConsultasExportarExcel", FormMethod.Post))
+            @using (Html.BeginForm("Index", "ConsultasExportarExcel", FormMethod.Post, new { id = "buildExcelForm" }))
             {
                 @Html.AntiForgeryToken()
 
+                <input type="hidden" name="callingProcessName" value="@Model.CallingProcessName" />
                 <input type="hidden" name="userName" value="@Model.UserName" />
-                <input type="hidden" name="subTitle" value="@Model.PageSubTitle" />
+                <input type="hidden" name="pageSubTitle" value="@Model.PageSubTitle" />
 
                 <ul class="list-group mb-3">
                     @foreach (var fileName in Model.FileNameList)
@@ -77,10 +78,6 @@
                         </li>
                     }
                 </ul>
-
-                <br />
-
-                <button type="submit" class="btn btn-primary" style="min-width: 250px; " id="btnBuildExcel">Construir datos y exportar a Excel</button>
             }
         </div>
         <div class="col"></div>
@@ -92,10 +89,16 @@
     <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
     <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
     <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
+    <div class="row" style="margin-top: 15px; "><div class="col"></div></div>
 
     <div class="row">
         <div class="col">
-            <button type="button" class="btn btn-primary" style="min-width: 250px; ">Exportar a Excel</button>
+            <button type="submit" class="btn btn-primary" style="min-width: 250px; " form="buildExcelForm">
+                Construir datos y exportar a Excel
+            </button>
+
         </div>
         <div class="col">
         </div>
