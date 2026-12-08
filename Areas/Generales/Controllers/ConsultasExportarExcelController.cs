@@ -2,6 +2,7 @@
 using ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusMovimientos;
 using ContabSysNet_Web.Services.Generales;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using System.Web.Hosting;
 using System.Web.Mvc;
 
@@ -48,7 +49,7 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Index(string selectedFileName, string callingProcessName, string userName, string pageSubTitle)
+        public async Task<ActionResult> Index(string selectedFileName, string callingProcessName, string userName, string pageSubTitle)
         {
             string message;
             dynamic result;
@@ -93,7 +94,7 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
 
             // Start your processing using selectedFileName and userName
             var service = new CuentasYSusMovimientos_ExportToExcel(); 
-            result = service.LeerItemsYExportarAExcel(userName, selectedFileName);
+            result = await service.LeerItemsYExportarAExcel(userName, selectedFileName);
 
             if (result.error)
             {
