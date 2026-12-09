@@ -1,6 +1,7 @@
 ﻿
 using ContabSysNet_Web.Areas.Generales.Models;
 using ContabSysNet_Web.ModelosDatos_EF.code_first.contab;
+using MiniExcelLibs;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -23,63 +24,70 @@ namespace ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusM
             string templatePath = $"~/Excel/Plantillas/ConsultasContab/CuentasYMovimientos/{selectedTemplate}";
 
             // agregamos el folder de la aplicación para que la dirección en el server esté (full) completa 
-            string templateFullPath = HostingEnvironment.MapPath(templatePath);
+            string selectedTemplateFullPath = HostingEnvironment.MapPath(templatePath);
 
-            if (!File.Exists(templateFullPath))
+            if (!File.Exists(selectedTemplateFullPath))
             {
-                message = $@"Error inespereado: no hemos podido leer la plantilla (Excel) que Ud. ha seleccionado en la lista: <b><em>{templateFullPath}</b></em>.<br />";
+                message = $@"Error inespereado: no hemos podido leer la plantilla (Excel) que Ud. ha seleccionado en la lista: <br /> 
+                             <b><em>{selectedTemplateFullPath}</b></em>.<br />";
                 return new { error = true, message };
             }
 
+            // ------------------------------------------------------------------------------------------------------
+            // el directorio 'temp' debe existir, pues el resultado de este proceso es grabado, justamente, ahí 
+            string resultsFolderPath = $"~/Excel/temp";
+            string resultsFolderFullPath = HostingEnvironment.MapPath(resultsFolderPath);
+
+            // ------------------------------------------------------------------------------------------------------
+            // primero nos aseguramos de crear el directorio si no existe
+            if (!Directory.Exists(resultsFolderFullPath))
+            {
+                Directory.CreateDirectory(resultsFolderFullPath);
+            }
+
+            // ------------------------------------------------------------------------------------------------------
+            // ya sabemos que el directorio temp existe; ahora construimos el nombre del archivo que recibirá
+            // el resultado de aplicar la plantilla  
+            string[] pathsOutputFile = { resultsFolderFullPath, $"{selectedTemplate.Replace(".xlsx", "")}-{userName}.xlsx" };
+            string outputFile = Path.Combine(pathsOutputFile);
+
+            // ------------------------------------------------------------------------------------------------------
+            // creamos una instancia del dbContext para leer los registros que fueron grabados para la consulta 
+            // y para el usuario en particular 
             using var contabContext = new ContabContext();
 
+            // ------------------------------------------------------------------------------------------------------
             // lo primero que hacemos es leer los items desde la tabla 'temp' 
-            //var contabContext = new ContabContext();
-
-            //var cuentasYMovimientos = await contabContext.ConsultaCuentasYMovimientos_Movimientos.AsNoTracking()
-            //                                                                                   .OrderBy(x => x.ConsultaCuentasYMovimientos.CuentasContables.Cuenta) 
-            //                                                                                   .ThenBy(x => x.Secuencia)
-            //                                                                                   .Where(x => x.ConsultaCuentasYMovimientos.NombreUsuario == userName)
-            //                                                                                   .Select(x => new
-            //                                                                                   {
-            //                                                                                       MonedaSimbolo = x.ConsultaCuentasYMovimientos.Monedas.Simbolo,
-            //                                                                                       CuentaContable = x.ConsultaCuentasYMovimientos.CuentasContables.Cuenta,
-            //                                                                                       CuentaContableNombre = x.ConsultaCuentasYMovimientos.CuentasContables.Descripcion,
-            //                                                                                       x.Secuencia, 
-            //                                                                                       x.Partida,
-            //                                                                                       x.Fecha,
-            //                                                                                       x.Descripcion,
-            //                                                                                       x.Referencia,
-            //                                                                                       CentroCosto = x.CentroCostoAbreviatura,
-            //                                                                                       x.Monto
-            //                                                                                   })
-            //                                                                                   .ToListAsync();
-
+            // Nota: en realidad es una tabla sql como cualquier otra, pero que usamos para registrar el resultado 
+            // de la consulta y por usuario 
             var cuentasContablesYMovimientos = await contabContext.ConsultaCuentasYMovimientos_Movimientos
                                         .Where(x => x.ConsultaCuentasYMovimientos.NombreUsuario == userName)
                                         .OrderBy(x => x.ConsultaCuentasYMovimientos.Monedas.Simbolo)
                                         .ThenBy(x => x.ConsultaCuentasYMovimientos.CuentasContables.Cuenta)
                                         .ThenBy(x => x.Secuencia)
-                                        .Join(
+                                        .GroupJoin(
                                             contabContext.Asientos,
 
                                             movimiento => movimiento.AsientoID,
                                             asiento => asiento.NumeroAutomatico,
 
-                                            (movimiento, asiento) => new
+                                            (movimiento, asientos) => new { movimiento, asientos })
+                                        .SelectMany(
+                                            x => x.asientos.DefaultIfEmpty(), 
+                                            (x, asiento) => new 
                                             {
-                                                MonedaSimbolo = movimiento.ConsultaCuentasYMovimientos.Monedas.Simbolo,
-                                                CuentaContable = movimiento.ConsultaCuentasYMovimientos.CuentasContables.Cuenta,
-                                                CuentaContableNombre = movimiento.ConsultaCuentasYMovimientos.CuentasContables.Descripcion,
-                                                MonedaOriginalSimbolo = asiento.Monedas1.Simbolo, 
-                                                Tasa = asiento.FactorDeCambio, 
-                                                movimiento.Secuencia,
-                                                movimiento.Partida,
-                                                movimiento.Fecha,
-                                                movimiento.Descripcion,
-                                                movimiento.Referencia,
-                                                CentroCosto = movimiento.CentroCostoAbreviatura,
-                                                movimiento.Monto
+                                                MonedaSimbolo = x.movimiento.ConsultaCuentasYMovimientos.Monedas.Simbolo,
+                                                CuentaContable = x.movimiento.ConsultaCuentasYMovimientos.CuentasContables.Cuenta,
+                                                CuentaContableNombre = x.movimiento.ConsultaCuentasYMovimientos.CuentasContables.Descripcion,
+                                                MonedaOriginalSimbolo = asiento != null ? asiento.Monedas1.Simbolo : string.Empty, 
+                                                Tasa = asiento != null ? asiento.FactorDeCambio : 0, 
+                                                x.movimiento.Secuencia,
+                                                x.movimiento.Partida,
+                                                x.movimiento.Fecha,
+                                                x.movimiento.Descripcion,
+                                                x.movimiento.Referencia,
+                                                CentroCosto = x.movimiento.CentroCostoAbreviatura,
+                                                x.movimiento.Monto
                                             })
                                         .ToListAsync();
 
@@ -140,37 +148,33 @@ namespace ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusM
                 cuentaContable = movimiento.CuentaContable; 
             }
 
-            message = @"Ok, el documento Excel fue construido en forma satisfactoria.<br /> 
-                        Ahora, Ud. debe hacer un <em>Click</em> en <em>Download</em> para copiar el archivo con los resultados a su PC. "; 
-            return new { error = false, message }; 
+            // ------------------------------------------------------------------------------------------------------
+            // pasamos la lista y los nombres de archivo (template y result) a MiniExcel para que aplique la plantilla 
+            // y produzca el documento Excel 
+            try
+            {
+                //1. By POCO
+                var value = new
+                {
+                    report = movimientosExcelList
+                };
+
+                // con esta instrucción miniExcel graba la lista al documento Excel y registra el resultado en el directorio indicado 
+                MiniExcel.SaveAsByTemplate(outputFile, selectedTemplateFullPath, value);
+            }
+            catch (Exception ex)
+            {
+                message = $"Error: se ha producido un error al intentar ejecutar esta función.<br />{ex.Message}";
+                return new { error = true, message };
+            }
+
+            message = @$"Ok, el documento Excel fue construido en forma satisfactoria.<br /> 
+                         En total, se han leído y convertido al formato Excel <b>{movimientosExcelList.Count}</b> registros.<br /> 
+                         Ahora, Ud. debe hacer un <em>Click</em> en <em><b>Download</b></em> para copiar el archivo con los resultados a su PC. ";
+
+            // Nota: regresamos *solo* el nombre del archivo, pues el path es *siempre* conocido: /Excel/Temp 
+            outputFile = $"{$"{selectedTemplate.Replace(".xlsx", "")}-{userName}.xlsx"}"; 
+            return new { error = false, message, download_fileName = outputFile }; 
         }
     }
 }
-
-
-
-
-
-//public int ID { get; set; }
-//public int ParentID { get; set; }
-//public short Secuencia { get; set; }
-//public int AsientoID { get; set; }
-//public int CuentaContableID { get; set; }
-//public short? Partida { get; set; }
-//public DateTime Fecha { get; set; }
-//public string Referencia { get; set; }
-//public string Descripcion { get; set; }
-//public decimal Monto { get; set; }
-//public string CentroCostoAbreviatura { get; set; }
-
-
-
-//public int ID { get; set; }
-//public int CuentaContableID { get; set; }
-//public int Moneda { get; set; }
-//public short CantMovtos { get; set; }
-//public string NombreUsuario { get; set; }
-//public virtual CuentasContables CuentasContables { get; set; }
-//public virtual Monedas Monedas { get; set; }
-//[System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-//public virtual ICollection<ConsultaCuentasYMovimientos_Movimientos> ConsultaCuentasYMovimientos_Movimientos { get; set; }

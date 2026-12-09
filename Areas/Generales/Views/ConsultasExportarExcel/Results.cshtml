@@ -68,7 +68,11 @@
         <div class="col">
             @if (Model.SuccessResult)
             {
-                <button type="button" class="btn btn-link" style="min-width: 250px; ">Download</button>
+                <a href="@Url.Action("DownloadFile", "ConsultasExportarExcel", new { area = "Generales", fileName = Model.Download_FileName })"
+                   class="btn btn-link"
+                   style="min-width: 250px;">
+                    Download
+                </a>
             }
         </div>
         <div class="col">
@@ -78,10 +82,23 @@
 </div>
 
 @* =====================================================================================================
-    para cerrar este popup 
+    para cerrar este popup
 *@
 <script type="text/javascript">
     function closePopupWindow() {
         window.close();
+    }
+</script>
+
+@* =====================================================================================================
+    para permitir al usuario hacer un download del documento Excel que se ha construido 
+*@
+<script>
+    window.triggerFileDownload = (fileName, url) => {
+        const anchorElement = document.createElement('a');
+        anchorElement.href = url;
+        anchorElement.download = fileName ?? '';
+        anchorElement.click();
+        anchorElement.remove();
     }
 </script>

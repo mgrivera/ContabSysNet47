@@ -1,7 +1,9 @@
 ﻿using ContabSysNet_Web.Areas.Generales.Models;
 using ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusMovimientos;
 using ContabSysNet_Web.Services.Generales;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using System.Web.Hosting;
 using System.Web.Mvc;
@@ -114,11 +116,22 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
                 return View("Results", model);
             }
 
-            message = result.message; 
+            message = result.message;
+
+            // -------------------------------------------------------------------------------------------------------------------
+            // este es el nombre del documento Excel construido. 
+            // Nota: siempre estará en: /Excel/Temp 
+            string Download_FileName = result.download_fileName; 
 
             // Nota: las propiedades: CallingProcessName & UserName *solo* son usadas cuando Results muestra un resultado positivo y permite 
             // regresar al Index para ejecutar todo el proceso nuevamente 
-            model = new ResultsViewModel { PageSubTitle = pageSubTitle, SuccessResult = true, CallingProcessName = callingProcessName, UserName = userName };
+            model = new ResultsViewModel 
+            { 
+                PageSubTitle = pageSubTitle, 
+                SuccessResult = true, CallingProcessName = callingProcessName, 
+                Download_FileName = Download_FileName, 
+                UserName = userName 
+            };
 
             messageInfo = new MessageInfoViewModel
             {
@@ -242,5 +255,41 @@ namespace ContabSysNet_Web.Areas.Generales.Controllers
                 return new { error = true, viewName = "Index", model };
             }
         }
+
+    [HttpGet]
+    public ActionResult DownloadFile(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            return new HttpStatusCodeResult(System.Net.HttpStatusCode.BadRequest, "Missing file name.");
+        }
+
+        // 1. Strip any directory segments (e.g., "../../Web.config" -> "Web.config")
+        var safeFileName = Path.GetFileName(fileName);
+
+        // 2. Enforce expected extension (optional but helpful for export endpoints)
+        if (!string.Equals(Path.GetExtension(safeFileName), ".xlsx", StringComparison.OrdinalIgnoreCase))
+        {
+            return new HttpStatusCodeResult(System.Net.HttpStatusCode.BadRequest, "Invalid file type.");
+        }
+
+        // 3. Resolve canonical export directory and target file path
+        var exportRoot = Path.GetFullPath(Server.MapPath("~/Excel/Temp")) + Path.DirectorySeparatorChar;
+        var candidatePath = Path.GetFullPath(Path.Combine(exportRoot, safeFileName));
+
+        // 4. Confirm the resolved path stays strictly inside the export directory
+        if (!candidatePath.StartsWith(exportRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            return new HttpStatusCodeResult(System.Net.HttpStatusCode.Forbidden, "Invalid file path.");
+        }
+
+        if (!System.IO.File.Exists(candidatePath))
+        {
+            return HttpNotFound();
+        }
+
+        const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        return File(candidatePath, contentType, safeFileName);
     }
+}
 }
