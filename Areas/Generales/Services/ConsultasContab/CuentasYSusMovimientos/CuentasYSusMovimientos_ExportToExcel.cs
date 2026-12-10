@@ -79,7 +79,8 @@ namespace ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusM
                                                 MonedaSimbolo = x.movimiento.ConsultaCuentasYMovimientos.Monedas.Simbolo,
                                                 CuentaContable = x.movimiento.ConsultaCuentasYMovimientos.CuentasContables.Cuenta,
                                                 CuentaContableNombre = x.movimiento.ConsultaCuentasYMovimientos.CuentasContables.Descripcion,
-                                                MonedaOriginalSimbolo = asiento != null ? asiento.Monedas1.Simbolo : string.Empty, 
+                                                MonedaOriginalSimbolo = asiento != null ? asiento.Monedas1.Simbolo : string.Empty,
+                                                Comprobante = asiento != null ? asiento.Numero : default, 
                                                 Tasa = asiento != null ? asiento.FactorDeCambio : 0, 
                                                 x.movimiento.Secuencia,
                                                 x.movimiento.Partida,
@@ -87,18 +88,20 @@ namespace ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusM
                                                 x.movimiento.Descripcion,
                                                 x.movimiento.Referencia,
                                                 CentroCosto = x.movimiento.CentroCostoAbreviatura,
-                                                x.movimiento.Monto
+                                                x.movimiento.Monto, 
+                                                Cia = asiento != null ? asiento.Cia : default
                                             })
                                         .ToListAsync();
 
-            var movimientosExcelList = new List<ExcelModel>();
+            var movimientosExcelList = new List<CuentasYMovimientos_ExcelModel>();
 
             decimal saldoInicial = 0;
             decimal debe = 0;
             decimal haber = 0;
             decimal saldoactual = 0;
 
-            string cuentaContable = ""; 
+            string cuentaContable = "";
+            string moneda = ""; 
 
             foreach (var movimiento in cuentasContablesYMovimientos)
             {
@@ -108,7 +111,9 @@ namespace ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusM
 
                 // los movimientos vienen ordenados por cuenta contable
                 // cuando la cuenta contable cambia, inicializamos el saldo actual en cero 
-                if (movimiento.CuentaContable != cuentaContable)
+                // Nota: si el usuario pide una sola cuenta, puede venir en *varias* monedas
+                // por eso rompemos por cuenta, pero también por moneda 
+                if (movimiento.CuentaContable != cuentaContable || movimiento.MonedaSimbolo != moneda)
                     saldoactual = 0; 
 
                 if (movimiento.Secuencia == 0)
@@ -119,17 +124,19 @@ namespace ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusM
                 else
                 {
                     debe = movimiento.Monto >= 0 ? movimiento.Monto : 0;
-                    haber = movimiento.Monto < 0 ? movimiento.Monto : 0;
+                    haber = movimiento.Monto < 0 ? Math.Abs(movimiento.Monto) : 0;
 
                     saldoactual += debe - haber; 
                 }
 
-                var movimientoExcel = new ExcelModel()
+                var movimientoExcel = new CuentasYMovimientos_ExcelModel()
                 {
                     MonedaSimbolo = movimiento.MonedaSimbolo,
                     CuentaContable = movimiento.CuentaContable,
                     CuentaContableNombre = movimiento.CuentaContableNombre,
-                    Numero = movimiento.Partida,
+                    Secuencia = movimiento.Secuencia, 
+                    ComprobanteNumero = movimiento.Comprobante, 
+                    PartidaNumero = movimiento.Partida,
                     MonedaOriginalSimbolo = movimiento.MonedaSimbolo,
                     Fecha = movimiento.Fecha,
                     Tasa = 900, 
@@ -139,13 +146,52 @@ namespace ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusM
                     SaldoAnterior = saldoInicial, 
                     Debe = debe, 
                     Haber = haber, 
-                    Saldo = saldoactual
+                    Saldo = saldoactual, 
+                    Cia = movimiento.Cia
                 };
 
                 movimientosExcelList.Add(movimientoExcel);
 
-                // recuérdese que en este loop rompemos por cuenta contable 
-                cuentaContable = movimiento.CuentaContable; 
+                // recuérdese que en este loop rompemos por cuenta contable (y por moneda)  
+                cuentaContable = movimiento.CuentaContable;
+                moneda = movimiento.MonedaSimbolo; 
+            }
+
+            // ------------------------------------------------------------------------------------------------------
+            // recorremos la lista de movimientos, para dejar el saldo final *solo* en el último movimiento 
+            // para cada moneda y cuenta contable
+            // Nota: cada combinación: moneda-cuentaContable tendrá, normalmente, varios movimientos 
+            cuentaContable = "";
+            moneda = "";
+
+            var listIndex = 0; 
+
+            foreach (var movimiento in movimientosExcelList)
+            {
+
+                if (movimiento.CuentaContable == cuentaContable && movimiento.MonedaSimbolo == moneda)
+                {
+                    // el movimiento leído, es un movimiento de *la misma* moneda y cuenta del anterior 
+                    // ponemos el saldo actual del *anterior* en cero 
+                    movimientosExcelList[listIndex - 1].Saldo = 0; 
+                } 
+                    
+                cuentaContable = movimiento.CuentaContable;
+                moneda = movimiento.MonedaSimbolo;
+
+                listIndex++; 
+            }
+                
+            // ------------------------------------------------------------------------------------------------------
+            // en consultas Contab, el usuario debe seleccionar una, y solo una, compañía Contab 
+            // usamos la compañía en el 1er item en la lista, para leer el nombre de la compañía y mostrarlo 
+            // en el Excel 
+            string ciaContabNombre = string.Empty;
+            int? ciaContabId = movimientosExcelList.Where(x => x.Cia != 0).FirstOrDefault()?.Cia; 
+
+            if (ciaContabId is not null)
+            {
+                ciaContabNombre = await contabContext.Companias.Where(x => x.Numero ==  ciaContabId).Select(x => x.NombreCorto).FirstOrDefaultAsync();
             }
 
             // ------------------------------------------------------------------------------------------------------
@@ -156,6 +202,8 @@ namespace ContabSysNet_Web.Areas.Generales.Services.ConsultasContab.CuentasYSusM
                 //1. By POCO
                 var value = new
                 {
+                    ciaContabNombre, 
+                    today = DateTime.Now.ToString("d-MMM-y H:m"),
                     report = movimientosExcelList
                 };
 

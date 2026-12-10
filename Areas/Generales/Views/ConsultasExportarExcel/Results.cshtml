@@ -92,6 +92,9 @@
 
 @* =====================================================================================================
     para permitir al usuario hacer un download del documento Excel que se ha construido 
+    Nota: dejamos de usar esta función pues usamos un controller action (o method), DownloadFile, para 
+    leer el archivo usando un file stream y pasarlo al browser. De esta forma, logramos hacer un 
+    download del file, pero sin que el browser ni siquiera intervenga 
 *@
 <script>
     window.triggerFileDownload = (fileName, url) => {

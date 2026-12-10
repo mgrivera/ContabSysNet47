@@ -300,7 +300,8 @@ namespace ContabSysNetWeb.Contab.Consultas_contables.Cuentas_y_movimientos
                 "FROM dAsientos Inner Join Asientos On dAsientos.NumeroAutomatico = Asientos.NumeroAutomatico " + 
                 "Inner Join CuentasContables ON dAsientos.CuentaContableID = CuentasContables.ID " + 
                 "Inner Join Companias ON CuentasContables.Cia = Companias.Numero " + 
-                "Inner Join Monedas ON Asientos.Moneda = Monedas.Moneda " + "Where " + Session["FiltroForma"].ToString() +
+                "Inner Join Monedas ON Asientos.Moneda = Monedas.Moneda " + 
+                "Where " + Session["FiltroForma"].ToString() +
                 // solo si el usuario usa *código condi* en el filtro aplicamos el subQuery
                 " And " + sql_filtroCuentasContables_desdeCondi +  " " +   
                 "Order by Companias.Numero, Asientos.Moneda, CuentasContables.Cuenta ";
